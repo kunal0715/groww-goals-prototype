@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Groww Goals prototype</title>
+<meta name="claude:search" content="Clickable concept prototype of Groww Goals, a savings plan that adapts when life changes. Set a bike goal, approve a monthly SIP, then try a price rise, a job loss or a market fall. Phone app mockup with illustrative figures.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1f3;--card:#fff;--ink:#1B2236;--grey:#6B7280;--green:#00B386;--deep:#0B5D48;--pale:#E8F7F2;--amber:#E8922E;--warm:#FDF1E3;--line:#DDE1E6;--btn:#0B5D48;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f131d;--card:#181e2c;--ink:#eef0f5;--grey:#a3abb9;--deep:#5fd9b5;--pale:#14332c;--warm:#3a2b18;--line:#2d3547}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f131d;--card:#181e2c;--ink:#eef0f5;--grey:#a3abb9;--deep:#5fd9b5;--pale:#14332c;--warm:#3a2b18;--line:#2d3547}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:390px;margin:0 auto;padding:16px}
+.phone{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:22px 20px;min-height:660px;display:flex;flex-direction:column}
+h1{font-size:21px;line-height:1.25;margin:4px 0 14px}
+p{margin:8px 0}
+.small{font-size:12.5px;color:var(--grey)}
+.big{font-size:52px;font-weight:700;color:var(--green);letter-spacing:-1.5px;line-height:1.1}
+.box{background:var(--pale);border-radius:12px;padding:12px 14px;margin:10px 0}
+.warn{background:var(--warm)}
+dl{margin:8px 0}
+dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--grey)}dd{margin:0;font-weight:600;text-align:right}
+.end{margin-top:auto;padding-top:12px}
+button{font:600 15px Inter,system-ui,sans-serif;width:100%;padding:12px;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.go{background:var(--btn);border-color:var(--btn);color:#fff}
+button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green)}
+label{display:block;margin:10px 0 0;font-size:13px;color:var(--grey)}
+input,select{width:100%;font:600 16px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:2px}
+input[type=range]{padding:0;border:0;accent-color:var(--green)}
+button:disabled{opacity:.45;cursor:default}
+</style>
+</head>
+<body>
+<main>
+<div class="phone" id="s" aria-live="polite"></div>
+<p class="small">Concept prototype for PMx 2027 by team Headroom. No real money moves. Figures are hypothetical. Returns are assumed, not guaranteed.</p>
+</main>
+<script>
+const d=1.07**(1/12),sv=1.03**(1/12),R=x=>'₹'+Math.round(x).toLocaleString('en-IN');
+const R10=x=>R(Math.round(x/10)*10);
+// growth of savings (a) and of ₹1 a month (b); last 3 months in savings, 6 months or less all savings
+function f(n){const k=n<=6?0:n-3,m=n-k;let b=0;for(let j=0;j<m;j++)b+=sv**j;return{a:d**k*sv**m,b:(d**k-1)/(d-1)*sv**m+b}}
+const G=g=>g.p*1.07**(g.n/12),V=(g,c)=>g.s*f(g.n).a+c*f(g.n).b,need=g=>Math.max(0,Math.ceil((G(g)-g.s*f(g.n).a)/f(g.n).b/5)*5);
+const aarav=()=>({p:120000,n:24,s:40000,cap:3000,risk:'Low'});
+let g=aarav(),w,plan=null,adj='',change=null,log=[];
+const s=document.getElementById('s');
+const B=(t,to,go,off)=>`<button class="${go?'go':''}" data-to="${to}" ${off?'disabled':''}>${t}</button>`;
+const L=r=>'<dl>'+r.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')+'</dl>';
+const E=h=>`<div class="end">${h}<p class="small">Not a forecast or investment advice. Returns are assumed, not guaranteed.</p></div>`;
+const split=n=>n<=6?'100% savings':`Debt fund to month ${n-3}, then savings`;
+const score=(v,t)=>{const x=v/t;return (Math.floor(x*100)/100).toFixed(2)+(x>=1?' · on track':' · off track')};
+const N=(k,t,v)=>`<label>${t}<input type="number" min="0" id="${k}" value="${v}"></label>`;
+function result(x){const c=x.c,v=V(x,c),t=G(x),q=need(x);return `${L([['Goal cost at the date',R(t)],['Projected money',R(v)],['Split',split(x.n)],['Equity','0%'],['On-track score',score(v,t)]])}${v<t?`<div class="box warn">${R(t-v)} short. You need ${R(q)} a month.</div>`:`<div class="box">This meets the goal and the price buffer.</div>`}`}
+const sl=(k,t,min,max,step)=>`<label>${t}: <b id="o${k}">${k=='n'?w[k]+' months':R(w[k])}</b><input type="range" data-k="${k}" min="${Math.min(min,w[k])}" max="${Math.max(max,w[k])}" step="${step}" value="${w[k]}"></label>`;
+const V_={
+setup:()=>`<h1>Set up your goal</h1>${N('p','Target cost today (₹)',g.p)}${N('n','Months to the date (6 to 36)',g.n)}${N('sav','Already saved (₹)',g.s)}${N('cap','You can save each month (₹)',g.cap)}<label>Risk appetite<select id="risk">${['Low','Medium','High'].map(r=>`<option ${r==g.risk?'selected':''}>${r}</option>`).join('')}</select></label><p class="small">Risk appetite has no effect yet: this release holds no equity. Price rise assumed: 5% plus a 2-point buffer.</p><p class="small" id="err" role="alert"></p>${E(B('Show my plan','make',1))}`,
+plan:()=>{const q=need(g);return `<h1>Your plan</h1><div class="big">${R(q)}</div><p>a month for ${g.n} months</p>${result({...g,c:q})}${q>g.cap?`<p class="small">You said ${R(g.cap)}. Try the what-if options.</p>`:''}${E(B('Approve plan','approve',1)+B('What if?','what')+B('Edit goal','setup'))}`},
+what:()=>`<h1>What if?</h1>${sl('c','Save each month',0,10000,5)}${sl('n','Time',6,36,1)}${sl('p','Goal cost today',20000,300000,5000)}<div id="res">${result(w)}</div>${E(B('Approve this plan','approveW',1)+B('Back','plan'))}`,
+check:()=>{const bal=g.s*d**12+plan*(d**12-1)/(d-1),ok=adj||V(g,plan)>=G(g);return `<h1>Monthly check-in</h1><p class="small">Demo at month 12 of ${g.n}</p><div class="big">${R10(bal)}</div><p>saved so far</p>${L([['Status',ok?'On track':'Off track'],['Each month',adj||R(plan)],['Next recalculation','After the 5 January SIP']])}${ok?'':`<div class="box warn">Projected ${R(G(g)-V(g,plan))} short.</div>`}<p><b>Try an event</b></p><p class="small">Each event is tested alone against your approved plan.</p>${B('The price rises 10% this year','price')}${B('My income stops for 2 months','job')}<details><summary class="small">Approval log (${log.length})</summary><p class="small">${log.join('<br>')}</p></details>${E(B('Edit goal','setup')+B('Close goal','close'))}`},
+change:()=>`<h1>Approve a change</h1><p>${change.why}</p>${L([['Old plan',R(plan)+' a month'],['New plan',change.label],['Equity','0% → 0%']])}<p class="small">Nothing changes until you approve.</p>${E(B('Approve','yes',1)+B('Decline','no'))}`
+};
+function show(k){s.innerHTML=V_[k]();scrollTo(0,0)}
+function approve(c,why){plan=c;adj='';log.push(`${R(c)} a month, ${why}`);show('check')}
+function event_(job){const bal=g.s*d**12+plan*(d**12-1)/(d-1),m=g.n-12-(job?2:0),t=job?g.p*1.05**(g.n/12):g.p*1.1*1.05**(g.n/12-1),x=f(m),c=Math.max(plan,Math.round((t-bal*(job?d*d:1)*x.a)/x.b/10)*10);
+const why=job?'No income in months 13 and 14.':`The goal will now cost ${R(t)}.`;
+if(!job&&c==plan){s.innerHTML=`<h1>No change needed</h1><p>${why} Your plan still covers it.</p>${E(B('Back to check-in','check',1))}`;return}
+change={c,why,label:job?`Pause, then ${R(c)} from month 15`:`${R(c)} from month 13`};show('change')}
+s.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const k=b.dataset.to;
+if(k=='make'){const v=i=>s.querySelector('#'+i).value,x={p:+v('p'),n:+v('n'),s:+v('sav'),cap:+v('cap'),risk:v('risk')};
+if(!(x.p>0&&Number.isInteger(x.n)&&x.n>=6&&x.n<=36&&x.s>=0&&x.cap>=0)){s.querySelector('#err').textContent='Enter a cost above 0 and whole months from 6 to 36.';return}g=x;show('plan')}
+else if(k=='what'){w={...g,c:need(g)};show('what')}
+else if(k=='approve'){approve(need(g),'approved by you')}
+else if(k=='approveW'){g={p:w.p,n:w.n,s:w.s,cap:w.cap,risk:w.risk};approve(w.c,'approved from what-if')}
+else if(k=='check'&&g.n<=12)show('plan');
+else if(k=='price'||k=='job'){if(g.n<(k=='job'?15:13)){b.textContent='Needs a longer goal for this demo';return}event_(k=='job')}
+else if(k=='yes'){adj=change.label;log.push('Change approved: '+adj);show('check')}
+else if(k=='no'){log.push('Declined: '+change.label);show('check')}
+else if(k=='close'){g=aarav();plan=null;log=[];show('setup')}
+else show(k)});
+s.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;w[k]=+e.target.value;document.getElementById('o'+k).textContent=k=='n'?w[k]+' months':R(w[k]);document.getElementById('res').innerHTML=result(w)});
+show('setup');
+</script>
+</body>
+</html>
